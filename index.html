@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111827" />
+  <title>כסף חתונה - חיפוש וניהול</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --text: #101828;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --accent: #111827;
+      --accent2: #2563eb;
+      --good: #047857;
+      --bad: #b42318;
+      --warn: #b54708;
+      --shadow: 0 12px 30px rgba(16, 24, 40, .08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Noto Sans Hebrew", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, .10), transparent 30rem),
+        radial-gradient(circle at bottom left, rgba(17, 24, 39, .08), transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 18px;
+      padding-bottom: 80px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #111827, #283347);
+      color: #fff;
+      border-radius: 28px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero:before {
+      content: "";
+      position: absolute;
+      inset-inline-start: -80px;
+      top: -70px;
+      width: 200px;
+      height: 200px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .09);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 6vw, 42px);
+      letter-spacing: -.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255, 255, 255, .76);
+      line-height: 1.6;
+      max-width: 780px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+    }
+
+    .tab {
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.86);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 13px 14px;
+      cursor: pointer;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(16, 24, 40, .05);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .card {
+      background: rgba(255,255,255,.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .searchBox {
+      display: grid;
+      gap: 10px;
+    }
+
+    .searchInput {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px 16px;
+      font-size: 20px;
+      outline: none;
+      direction: rtl;
+    }
+
+    .searchInput:focus {
+      border-color: #93c5fd;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .resultCard {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .resultTop {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .name {
+      font-weight: 900;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #eef4ff;
+      color: #175cd3;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .detailGrid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .detail {
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #edf0f4;
+      padding: 12px;
+      min-height: 74px;
+    }
+
+    .detail span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .detail b {
+      font-size: 19px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 6px 18px rgba(16, 24, 40, .04);
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .kpi .value {
+      font-size: 24px;
+      font-weight: 950;
+      letter-spacing: -.03em;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 13px;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn.blue {
+      background: var(--accent2);
+      color: #fff;
+      border-color: var(--accent2);
+    }
+
+    .btn.danger {
+      color: var(--bad);
+      border-color: #fecaca;
+      background: #fff7f7;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .smallInput {
+      min-width: 220px;
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+      outline: none;
+    }
+
+    .tableWrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fff;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #f9fafb;
+      color: #344054;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: #fcfcfd;
+    }
+
+    td input, td select {
+      width: 100%;
+      border: 1px solid #dde2ea;
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: #fff;
+      min-width: 90px;
+    }
+
+    td input[type="number"] {
+      direction: ltr;
+      text-align: right;
+    }
+
+    .pivotTable {
+      min-width: 620px;
+    }
+
+    .pivotTable tfoot td {
+      font-weight: 950;
+      background: #f9fafb;
+    }
+
+    .notice {
+      border: 1px solid #fedf89;
+      background: #fffbeb;
+      color: #93370d;
+      border-radius: 18px;
+      padding: 13px 14px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .saved {
+      color: var(--good);
+      font-weight: 800;
+      margin-inline-start: auto;
+    }
+
+    .muted { color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+
+    @media (max-width: 760px) {
+      .app { padding: 12px; padding-bottom: 70px; }
+      .hero { padding: 20px 16px; border-radius: 24px; }
+      .tabs { top: 6px; }
+      .detailGrid { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .kpi:last-child { grid-column: span 2; }
+      .toolbar { display: grid; grid-template-columns: 1fr 1fr; }
+      .toolbar .smallInput, .toolbar .saved { grid-column: 1 / -1; }
+      .btn { width: 100%; }
+      .tableWrap { max-height: none; }
+      .searchInput { font-size: 18px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .hero, .tabs, .toolbar, .notice, #searchScreen { display: none !important; }
+      .screen { display: block !important; }
+      .card { box-shadow: none; border-color: #ddd; }
+      .tableWrap { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <script id="initial-data" type="application/json" data-version="1780168693">[{"id":1,"name":"אמיר וספיר חזום","amount":750,"people":2,"method":"ביט","sourceRow":2},{"id":2,"name":"דוב אח של ליזה","amount":450,"people":1,"method":"ביט","sourceRow":3},{"id":3,"name":"מור דודה לירון","amount":500,"people":3,"method":"ביט","sourceRow":4},{"id":4,"name":"שי מנדלוביץ","amount":300,"people":0,"method":"ביט","sourceRow":5},{"id":5,"name":"עדי צפרירי","amount":450,"people":1,"method":"ביט","sourceRow":6},{"id":6,"name":"יואב אלימלך","amount":700,"people":1,"method":"ביט","sourceRow":7},{"id":7,"name":"ניר מקייס","amount":300,"people":1,"method":"ביט","sourceRow":8},{"id":8,"name":"אביב כץ","amount":850,"people":2,"method":"ביט","sourceRow":9},{"id":9,"name":"ניב צחור","amount":500,"people":1,"method":"ביט","sourceRow":10},{"id":10,"name":"יפתח ריין","amount":350,"people":1,"method":"ביט","sourceRow":11},{"id":11,"name":"עומר זיו","amount":1100,"people":2,"method":"ביט","sourceRow":12},{"id":12,"name":"רונן קורמן","amount":1000,"people":2,"method":"ביט","sourceRow":13},{"id":13,"name":"יועד גדות","amount":1200,"people":2,"method":"ביט","sourceRow":14},{"id":14,"name":"עמית אלגד","amount":600,"people":1,"method":"ביט","sourceRow":15},{"id":15,"name":"אופק ווסר","amount":500,"people":1,"method":"ביט","sourceRow":16},{"id":16,"name":"דולב נחמיאס","amount":1500,"people":2,"method":"ביט","sourceRow":17},{"id":17,"name":"יוגב לדאני","amount":1500,"people":2,"method":"ביט","sourceRow":18},{"id":18,"name":"אורעד איבגי","amount":800,"people":1,"method":"ביט","sourceRow":19},{"id":19,"name":"אביאל יוסף","amount":1200,"people":2,"method":"ביט","sourceRow":20},{"id":20,"name":"אלחנן ברנס","amount":1500,"people":1,"method":"ביט","sourceRow":21},{"id":21,"name":"סמדר חברוני","amount":500,"people":1,"method":"ביט","sourceRow":22},{"id":22,"name":"אפרת שירזי","amount":1200,"people":2,"method":"ביט","sourceRow":23},{"id":23,"name":"אביטל עזרא","amount":450,"people":1,"method":"ביט","sourceRow":24},{"id":24,"name":"מלכיאל סופר","amount":500,"people":0,"method":"ביט","sourceRow":25},{"id":25,"name":"ארז סולטן","amount":350,"people":1,"method":"ביט","sourceRow":26},{"id":26,"name":"קובי סופר","amount":300,"people":1,"method":"ביט","sourceRow":27},{"id":27,"name":"דניאלה ארמן","amount":600,"people":2,"method":"ביט","sourceRow":28},{"id":28,"name":"עודד טובול","amount":300,"people":1,"method":"ביט","sourceRow":29},{"id":29,"name":"גולן שכנים","amount":680,"people":2,"method":"ביט","sourceRow":30},{"id":30,"name":"דן פורטל","amount":500,"people":1,"method":"ביט","sourceRow":31},{"id":31,"name":"נריה קימיאגרוב","amount":400,"people":1,"method":"ביט","sourceRow":32},{"id":32,"name":"אסתי גואטה","amount":400,"people":1,"method":"ביט","sourceRow":33},{"id":33,"name":"אורית בוכריס ארמן","amount":700,"people":2,"method":"ביט","sourceRow":34},{"id":34,"name":"חן מעולם","amount":400,"people":1,"method":"ביט","sourceRow":35},{"id":35,"name":"שיראל הראל","amount":600,"people":1,"method":"ביט","sourceRow":36},{"id":36,"name":"אביה חדד","amount":600,"people":1,"method":"ביט","sourceRow":37},{"id":37,"name":"אפיק חמיאס","amount":500,"people":0,"method":"ביט","sourceRow":38},{"id":38,"name":"יהודה משאלי","amount":500,"people":1,"method":"ביט","sourceRow":39},{"id":39,"name":"אסף קרני","amount":350,"people":1,"method":"ביט","sourceRow":40},{"id":40,"name":"טופז בבגני","amount":800,"people":1,"method":"ביט","sourceRow":41},{"id":41,"name":"רונבי קריב","amount":1000,"people":2,"method":"ביט","sourceRow":42},{"id":42,"name":"גדעון מארוביץ","amount":750,"people":2,"method":"ביט","sourceRow":43},{"id":43,"name":"נועם אורנשטיין","amount":300,"people":0,"method":"ביט","sourceRow":44},{"id":44,"name":"יותם נדב","amount":500,"people":1,"method":"ביט","sourceRow":45},{"id":45,"name":"דביר דלויה","amount":900,"people":2,"method":"ביט","sourceRow":46},{"id":46,"name":"שולמית ברנס","amount":400,"people":1,"method":"ביט","sourceRow":47},{"id":47,"name":"יאיר ביתן","amount":400,"people":1,"method":"ביט","sourceRow":48},{"id":48,"name":"שירז משעל","amount":500,"people":1,"method":"ביט","sourceRow":49},{"id":49,"name":"ליאל זהביאן","amount":400,"people":1,"method":"ביט","sourceRow":50},{"id":50,"name":"נועה כהן","amount":500,"people":1,"method":"ביט","sourceRow":51},{"id":51,"name":"מורן חזום","amount":350,"people":1,"method":"ביט","sourceRow":52},{"id":52,"name":"אינגריד דנה","amount":350,"people":1,"method":"ביט","sourceRow":53},{"id":53,"name":"מורלי אקשטיין","amount":500,"people":1,"method":"ביט","sourceRow":54},{"id":54,"name":"עמית ליזמי","amount":1300,"people":2,"method":"ביט","sourceRow":55},{"id":55,"name":"תומר דנון","amount":400,"people":1,"method":"ביט","sourceRow":56},{"id":56,"name":"שמואל הירש","amount":500,"people":1,"method":"ביט","sourceRow":57},{"id":57,"name":"נועם דנילוב","amount":350,"people":1,"method":"ביט","sourceRow":58},{"id":58,"name":"יעקב דובר","amount":500,"people":1,"method":"ביט","sourceRow":59},{"id":59,"name":"קרן צרפתי","amount":2500,"people":7,"method":"ביט","sourceRow":60},{"id":60,"name":"ליגל כהן","amount":500,"people":1,"method":"ביט","sourceRow":61},{"id":61,"name":"קטרינה דמיאנצוק","amount":400,"people":1,"method":"ביט","sourceRow":62},{"id":62,"name":"אורי חלפלה","amount":1000,"people":2,"method":"ביט","sourceRow":63},{"id":63,"name":"ענבר הורביץ","amount":500,"people":1,"method":"ביט","sourceRow":64},{"id":64,"name":"מתוקה מחלוף","amount":400,"people":1,"method":"ביט","sourceRow":65},{"id":65,"name":"אמיר אילן","amount":500,"people":1,"method":"ביט","sourceRow":66},{"id":66,"name":"אבי אילוז","amount":600,"people":1,"method":"ביט","sourceRow":67},{"id":67,"name":"קסניה טפליצקיה","amount":700,"people":1,"method":"ביט","sourceRow":68},{"id":68,"name":"דבו ווויס","amount":1000,"people":2,"method":"ביט לחשבון בנק","sourceRow":69},{"id":69,"name":"ניצן נבות","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":70},{"id":70,"name":"גליה בצלאל","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":71},{"id":71,"name":"תמר כהן","amount":350,"people":1,"method":"ביט לחשבון בנק","sourceRow":72},{"id":72,"name":"סמדר שיטרית (סמדי)","amount":2000,"people":1,"method":"ביט לחשבון בנק","sourceRow":73},{"id":73,"name":"רותם פרידמן","amount":600,"people":1,"method":"ביט לחשבון בנק","sourceRow":74},{"id":74,"name":"ליאת ברשישת","amount":750,"people":1,"method":"ביט לחשבון בנק","sourceRow":75},{"id":75,"name":"גמא צימרמן","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":76},{"id":76,"name":"אורית סביניק","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":77},{"id":77,"name":"מירי גלעדי","amount":540,"people":1,"method":"ביט לחשבון בנק","sourceRow":78},{"id":78,"name":"רוחמה עמוס","amount":3000,"people":3,"method":"ביט לחשבון בנק","sourceRow":79},{"id":79,"name":"אורית אדיב","amount":300,"people":1,"method":"ביט לחשבון בנק","sourceRow":80},{"id":80,"name":"גוטה כהן","amount":400,"people":1,"method":"ביט לחשבון בנק","sourceRow":81},{"id":81,"name":"מירב תעסה","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":82},{"id":82,"name":"רז טילמי","amount":500,"people":1,"method":"ביט לחשבון בנק","sourceRow":83},{"id":83,"name":"יובל גוטהרץ","amount":500,"people":1,"method":"ביט","sourceRow":84},{"id":84,"name":"יהודה רווח","amount":500,"people":0,"method":"ביט","sourceRow":85},{"id":85,"name":"אורטל ואור מאור","amount":600,"people":2,"method":"ביט","sourceRow":86},{"id":86,"name":"עדיאל אילוז","amount":500,"people":2,"method":"מזומן","sourceRow":87},{"id":87,"name":"ניסים ויגאל","amount":800,"people":2,"method":"מזומן","sourceRow":88},{"id":88,"name":"ניצן וליטל אילוז","amount":800,"people":2,"method":"מזומן","sourceRow":89},{"id":89,"name":"ריטה וקובי אילוז","amount":900,"people":2,"method":"מזומן","sourceRow":90},{"id":90,"name":"מהרט","amount":500,"people":1,"method":"מזומן","sourceRow":91},{"id":91,"name":"אורן פרץ","amount":500,"people":1,"method":"מזומן","sourceRow":92},{"id":92,"name":"אהרון שמואל וגילדה","amount":400,"people":1,"method":"צ'ק","sourceRow":93},{"id":93,"name":"סיון שגיב","amount":400,"people":1,"method":"מזומן","sourceRow":94},{"id":94,"name":"טלי מילר","amount":1000,"people":2,"method":"מזומן","sourceRow":95},{"id":95,"name":"רובי ושירן צמח","amount":1000,"people":2,"method":"מזומן","sourceRow":96},{"id":96,"name":"בניה סעדה","amount":500,"people":1,"method":"מזומן","sourceRow":97},{"id":97,"name":"מלי שמריז","amount":500,"people":1,"method":"מזומן","sourceRow":98},{"id":98,"name":"אביעד מנדלר","amount":1600,"people":2,"method":"מזומן","sourceRow":99},{"id":99,"name":"אריאל גרזי","amount":400,"people":1,"method":"מזומן","sourceRow":100},{"id":100,"name":"ליאור שער","amount":400,"people":1,"method":"מזומן","sourceRow":101},{"id":101,"name":"רוני זנדר","amount":600,"people":2,"method":"צ'ק","sourceRow":102},{"id":102,"name":"אסתר ומשה פיש","amount":600,"people":0,"method":"צ'ק","sourceRow":103},{"id":103,"name":"יוסף וסיוון","amount":500,"people":1,"method":"מזומן","sourceRow":104},{"id":104,"name":"לינוי מדלסי","amount":500,"people":1,"method":"מזומן","sourceRow":105},{"id":105,"name":"חיים לנצר","amount":888,"people":1,"method":"צ'ק","sourceRow":106},{"id":106,"name":"הדר וחייה פרשר","amount":800,"people":2,"method":"צ'ק","sourceRow":107},{"id":107,"name":"אבי אייל","amount":460,"people":1,"method":"מזומן","sourceRow":108},{"id":108,"name":"יעל ארמן","amount":1000,"people":2,"method":"מזומן","sourceRow":109},{"id":109,"name":"טובה צור","amount":500,"people":1,"method":"צ'ק","sourceRow":110},{"id":110,"name":"יעקב ארז וצופית","amount":400,"people":1,"method":"צ'ק","sourceRow":111},{"id":111,"name":"עדן בינאשוילי","amount":500,"people":1,"method":"מזומן","sourceRow":112},{"id":112,"name":"איריס שלום זינגר הבת של דודה שלומית","amount":300,"people":1,"method":"מזומן","sourceRow":113},{"id":113,"name":"שלומית שלום","amount":500,"people":1,"method":"מזומן","sourceRow":114},{"id":114,"name":"שי לי חאטב","amount":1000,"people":1,"method":"מזומן","sourceRow":115},{"id":115,"name":"יהלומית הבת של דודה שלומית","amount":300,"people":0,"method":"מזומן","sourceRow":116},{"id":116,"name":"אלירן וליאור","amount":1200,"people":2,"method":"מזומן","sourceRow":117},{"id":117,"name":"מרגלית משולם","amount":500,"people":1,"method":"מזומן","sourceRow":118},{"id":118,"name":"אסייג פני ורפי","amount":450,"people":1,"method":"צ'ק","sourceRow":119},{"id":119,"name":"עופרה וכפיר גואטה","amount":500,"people":1,"method":"מזומן","sourceRow":120},{"id":120,"name":"אלישבע קולא סופר","amount":500,"people":1,"method":"מזומן","sourceRow":121},{"id":121,"name":"גדעון יהודה","amount":300,"people":1,"method":"מזומן","sourceRow":122},{"id":122,"name":"ישראל אהרוני","amount":300,"people":1,"method":"מזומן","sourceRow":123},{"id":123,"name":"טל רזניק","amount":500,"people":1,"method":"מזומן","sourceRow":124},{"id":124,"name":"ערן אליהו לוי","amount":350,"people":1,"method":"מזומן","sourceRow":125},{"id":125,"name":"נווה וגיל","amount":1500,"people":2,"method":"מזומן","sourceRow":126},{"id":126,"name":"יאיר פרץ","amount":500,"people":1,"method":"מזומן","sourceRow":127},{"id":127,"name":"ירין סמייה","amount":500,"people":1,"method":"מזומן","sourceRow":128},{"id":128,"name":"גלית תורג'מן","amount":500,"people":1,"method":"מזומן","sourceRow":129},{"id":129,"name":"שקד עודד","amount":500,"people":1,"method":"מזומן","sourceRow":130},{"id":130,"name":"סימה אלבז","amount":800,"people":2,"method":"מזומן","sourceRow":131},{"id":131,"name":"יעקב ואילנה","amount":500,"people":1,"method":"מזומן","sourceRow":132},{"id":132,"name":"עידית כהן","amount":600,"people":2,"method":"צ'ק","sourceRow":133},{"id":133,"name":"אבישי מרשווילי","amount":500,"people":1,"method":"מזומן","sourceRow":134},{"id":134,"name":"אוראל טויטו","amount":400,"people":1,"method":"מזומן","sourceRow":135},{"id":135,"name":"שחר לאופר","amount":600,"people":1,"method":"מזומן","sourceRow":136},{"id":136,"name":"מאיה ודוד עדי","amount":1000,"people":2,"method":"מזומן","sourceRow":137},{"id":137,"name":"מאיה ריצמן","amount":500,"people":1,"method":"מזומן","sourceRow":138},{"id":138,"name":"איציק אילוז","amount":2500,"people":5,"method":"צ'ק","sourceRow":139},{"id":139,"name":"דבורה ברששת","amount":500,"people":1,"method":"מזומן","sourceRow":140},{"id":140,"name":"שיראל ספיר","amount":500,"people":1,"method":"מזומן","sourceRow":141},{"id":141,"name":"עמוס לוטם","amount":400,"people":1,"method":"צ'ק","sourceRow":142},{"id":142,"name":"מתן שטרית זוהר","amount":500,"people":1,"method":"מזומן","sourceRow":143},{"id":143,"name":"רועי אהרוני","amount":500,"people":1,"method":"מזומן","sourceRow":144},{"id":144,"name":"אביב ומעיין גרזי","amount":1000,"people":4,"method":"מזומן","sourceRow":145},{"id":145,"name":"נעם סיטבון","amount":450,"people":1,"method":"מזומן","sourceRow":146},{"id":146,"name":"ללא שם","amount":500,"people":1,"method":"מזומן","sourceRow":147},{"id":147,"name":"אסתר נפתלייב","amount":500,"people":1,"method":"מזומן","sourceRow":148},{"id":148,"name":"חגי רבן","amount":350,"people":1,"method":"מזומן","sourceRow":149},{"id":149,"name":"שוקי ושרון אהרוני","amount":600,"people":2,"method":"צ'ק","sourceRow":150},{"id":150,"name":"מזל סופר","amount":500,"people":1,"method":"מזומן","sourceRow":151},{"id":151,"name":"רמי ורינה גרזי","amount":1100,"people":2,"method":"מזומן","sourceRow":152},{"id":152,"name":"אורן יעקב (אילנה)","amount":600,"people":1,"method":"מזומן","sourceRow":153},{"id":153,"name":"דניאל דויטש","amount":400,"people":1,"method":"מזומן","sourceRow":154},{"id":154,"name":"אלעד פרשר","amount":400,"people":1,"method":"מזומן","sourceRow":155},{"id":155,"name":"יניב ורד וספיר חזום","amount":1200,"people":3,"method":"מזומן","sourceRow":156},{"id":156,"name":"נויה ואדיר","amount":1500,"people":2,"method":"מזומן","sourceRow":157},{"id":157,"name":"שירלי ארמן","amount":1500,"people":2,"method":"מזומן","sourceRow":158},{"id":158,"name":"חיים כהן","amount":250,"people":1,"method":"מזומן","sourceRow":159},{"id":159,"name":"משפחת פז","amount":900,"people":2,"method":"מזומן","sourceRow":160},{"id":160,"name":"איילין נפש יהודי","amount":400,"people":1,"method":"מזומן","sourceRow":161},{"id":161,"name":"אלון ברנט","amount":600,"people":1,"method":"מזומן","sourceRow":162},{"id":162,"name":"רפי שמואל","amount":800,"people":2,"method":"צ'ק","sourceRow":163},{"id":163,"name":"אמיתי ליברטי","amount":700,"people":2,"method":"מזומן","sourceRow":164},{"id":164,"name":"מור יצחק","amount":1000,"people":3,"method":"מזומן","sourceRow":165},{"id":165,"name":"דניאל מיכאלשווילי","amount":500,"people":1,"method":"מזומן","sourceRow":166},{"id":166,"name":"נבות בראלר","amount":400,"people":1,"method":"מזומן","sourceRow":167},{"id":167,"name":"דיאנה ווין","amount":400,"people":1,"method":"מזומן","sourceRow":168},{"id":168,"name":"אורית הגר","amount":800,"people":2,"method":"מזומן","sourceRow":169},{"id":169,"name":"כרמל גלר","amount":300,"people":1,"method":"מזומן","sourceRow":170},{"id":170,"name":"דניאל גוטרמן","amount":1400,"people":2,"method":"מזומן","sourceRow":171},{"id":171,"name":"יונתן משה","amount":1100,"people":2,"method":"מזומן","sourceRow":172},{"id":172,"name":"עדי אדרי","amount":400,"people":1,"method":"מזומן","sourceRow":173},{"id":173,"name":"מתוש","amount":1200,"people":2,"method":"מזומן","sourceRow":174},{"id":174,"name":"דירה ואלעד בן חור","amount":1200,"people":2,"method":"מזומן","sourceRow":175},{"id":175,"name":"מירי ואלי שטרן","amount":800,"people":2,"method":"צ'ק","sourceRow":176},{"id":176,"name":"דבורה ושלומי קארדי","amount":800,"people":2,"method":"מזומן","sourceRow":177},{"id":177,"name":"יניב קירשן","amount":400,"people":1,"method":"מזומן","sourceRow":178},{"id":178,"name":"גודיס","amount":800,"people":1,"method":"מזומן","sourceRow":179},{"id":179,"name":"אהרון בן מאיר מיכשווילי","amount":500,"people":1,"method":"מזומן","sourceRow":180},{"id":180,"name":"גיא בן משה","amount":400,"people":1,"method":"מזומן","sourceRow":181},{"id":181,"name":"ברוך נוסבוים","amount":500,"people":1,"method":"צ'ק","sourceRow":182},{"id":182,"name":"חן תמר","amount":500,"people":1,"method":"צ'ק","sourceRow":183},{"id":183,"name":"תקווה זנדר (רשום מהזנדרים)","amount":500,"people":2,"method":"מזומן","sourceRow":184},{"id":184,"name":"מיכל בן אלול (הבת של דודה דבורה)","amount":400,"people":1,"method":"מזומן","sourceRow":185},{"id":185,"name":"אלנה לימודים","amount":500,"people":1,"method":"מזומן","sourceRow":186},{"id":186,"name":"שרון (הבן של שלומית)","amount":400,"people":1,"method":"מזומן","sourceRow":187},{"id":187,"name":"גאורגי וחופית","amount":1000,"people":2,"method":"מזומן","sourceRow":188},{"id":188,"name":"מאור בר טוב","amount":400,"people":1,"method":"מזומן","sourceRow":189},{"id":189,"name":"אלנה שנאור","amount":400,"people":1,"method":"מזומן","sourceRow":190},{"id":190,"name":"עליזה דותן","amount":600,"people":1,"method":"מזומן","sourceRow":191},{"id":191,"name":"אריק ואורלי וידר","amount":700,"people":1,"method":"צ'ק","sourceRow":192},{"id":192,"name":"תמר ומשה דור","amount":1300,"people":2,"method":"מזומן","sourceRow":193},{"id":193,"name":"טל הראל","amount":500,"people":1,"method":"צ'ק","sourceRow":194},{"id":194,"name":"דניאלה פוזאלוב","amount":400,"people":1,"method":"מזומן","sourceRow":195},{"id":195,"name":"יהודית","amount":400,"people":0,"method":"צ'ק","sourceRow":196},{"id":196,"name":"בר גרזי","amount":400,"people":0,"method":"מזומן","sourceRow":197},{"id":197,"name":"לילוש","amount":400,"people":1,"method":"מזומן","sourceRow":198},{"id":198,"name":"גדעון בן אור","amount":800,"people":1,"method":"צ'ק","sourceRow":199},{"id":199,"name":"מור קורן","amount":400,"people":1,"method":"מזומן","sourceRow":200},{"id":200,"name":"גלעד ביטה","amount":600,"people":1,"method":"מזומן","sourceRow":201},{"id":201,"name":"ניסים דניאל ושקד","amount":1000,"people":3,"method":"מזומן","sourceRow":202},{"id":202,"name":"משה ואילנה קיקוב","amount":800,"people":2,"method":"מזומן","sourceRow":203},{"id":203,"name":"אלון וליאל אילוז","amount":500,"people":1,"method":"מזומן","sourceRow":204},{"id":204,"name":"אסף גואטה","amount":450,"people":1,"method":"מזומן","sourceRow":205},{"id":205,"name":"יהודה קורין וגויס","amount":700,"people":2,"method":"צ'ק","sourceRow":206},{"id":206,"name":"יצחקוב סיגלית (סיגי)","amount":500,"people":1,"method":"צ'ק","sourceRow":207},{"id":207,"name":"שובל ברג'יג'י","amount":500,"people":1,"method":"מזומן","sourceRow":208},{"id":208,"name":"אדווה שרעבי","amount":500,"people":1,"method":"צ'ק","sourceRow":209},{"id":209,"name":"סיון מועלם","amount":1500,"people":4,"method":"מזומן","sourceRow":210},{"id":210,"name":"זוהר וחני עמי","amount":700,"people":2,"method":"צ'ק","sourceRow":211},{"id":211,"name":"זוהרית מליחי","amount":500,"people":1,"method":"צ'ק","sourceRow":212},{"id":212,"name":"רועי וספיר רפאלוב","amount":1500,"people":2,"method":"מזומן","sourceRow":213},{"id":213,"name":"הודיה בניסטי","amount":500,"people":1,"method":"מזומן","sourceRow":214},{"id":214,"name":"שגית ידיד","amount":800,"people":1,"method":"מזומן","sourceRow":215},{"id":215,"name":"לאה פרייברג","amount":500,"people":1,"method":"צ'ק","sourceRow":216},{"id":216,"name":"עוזי אילוז","amount":2400,"people":4,"method":"מזומן","sourceRow":217},{"id":217,"name":"ברוריה וישראל פרידמן","amount":800,"people":2,"method":"צ'ק","sourceRow":218},{"id":218,"name":"רחלי שרעבי","amount":500,"people":1,"method":"מזומן","sourceRow":219},{"id":219,"name":"דורית וחיים אילוז","amount":700,"people":2,"method":"צ'ק","sourceRow":220},{"id":220,"name":"רינה חגי","amount":400,"people":1,"method":"צ'ק","sourceRow":221},{"id":221,"name":"רז ותמר פנקסוביץ","amount":1500,"people":2,"method":"צ'ק","sourceRow":222},{"id":222,"name":"עמוס ואיריס עגיב","amount":2624,"people":5,"method":"צ'ק","sourceRow":223},{"id":223,"name":"משפחת בן חיים","amount":10000,"people":6,"method":"צ'ק","sourceRow":224},{"id":224,"name":"משפחת טובול","amount":2200,"people":4,"method":"צ'ק","sourceRow":225},{"id":225,"name":"אוריה ישראל (נתניה)","amount":400,"people":1,"method":"מזומן","sourceRow":226},{"id":226,"name":"ניר קריץ","amount":500,"people":1,"method":"מזומן","sourceRow":227},{"id":227,"name":"עמי וברוריה כהן","amount":500,"people":2,"method":"צ'ק","sourceRow":228},{"id":228,"name":"יפית ויואל פוינדר","amount":800,"people":2,"method":"צ'ק","sourceRow":229},{"id":229,"name":"ענת ויוסי מקייס","amount":1000,"people":2,"method":"צ'ק","sourceRow":230},{"id":230,"name":"שולי ואורי אברהם","amount":800,"people":2,"method":"צ'ק","sourceRow":231},{"id":231,"name":"רוני ואנאל כהן","amount":1000,"people":2,"method":"צ'ק","sourceRow":232},{"id":232,"name":"הרוש בראל","amount":500,"people":0,"method":"מזומן","sourceRow":233},{"id":233,"name":"רועי גני","amount":400,"people":1,"method":"צ'ק","sourceRow":234},{"id":234,"name":"יהודה ואורית מעפרי","amount":800,"people":2,"method":"צ'ק","sourceRow":235},{"id":235,"name":"אסף בנימין","amount":500,"people":1,"method":"מזומן","sourceRow":236},{"id":236,"name":"רבקה אמסלם","amount":5000,"people":2,"method":"צ'ק","sourceRow":237},{"id":237,"name":"רעות וצורי פיקר","amount":1500,"people":2,"method":"צ'ק","sourceRow":238},{"id":238,"name":"רונית ואלכס קוזניצקי","amount":800,"people":2,"method":"צ'ק","sourceRow":239},{"id":239,"name":"יובל כהן אלה גורניוב וירן אשר","amount":1500,"people":3,"method":"מזומן","sourceRow":240},{"id":240,"name":"אורה צפורי","amount":1000,"people":1,"method":"צ'ק","sourceRow":241},{"id":241,"name":"ענת ואופיר טוטנג'י","amount":700,"people":2,"method":"מזומן","sourceRow":242},{"id":242,"name":"יוסי ברששת","amount":800,"people":2,"method":"צ'ק","sourceRow":243},{"id":243,"name":"הודיה ארמן","amount":400,"people":1,"method":"מזומן","sourceRow":244},{"id":244,"name":"מאי וים","amount":1400,"people":2,"method":"מזומן","sourceRow":245},{"id":245,"name":"רננה נגר","amount":350,"people":1,"method":"מזומן","sourceRow":246},{"id":246,"name":"מאיר אילוז ומשפחתו","amount":3500,"people":5,"method":"צ'ק","sourceRow":247},{"id":247,"name":"צורי (אילן)","amount":600,"people":1,"method":"צ'ק","sourceRow":248},{"id":248,"name":"הרב ישראל","amount":200,"people":1,"method":"מזומן","sourceRow":249},{"id":249,"name":"יצחק שקורי","amount":300,"people":1,"method":"מזומן","sourceRow":250},{"id":250,"name":"שני (הבת של סמדי)","amount":400,"people":1,"method":"מזומן","sourceRow":251},{"id":251,"name":"אתי ודוד טובול","amount":400,"people":1,"method":"מזומן","sourceRow":252},{"id":252,"name":"יוסי לוי","amount":400,"people":1,"method":"צ'ק","sourceRow":253},{"id":253,"name":"דודה אבישג וז'אן","amount":700,"people":2,"method":"מזומן","sourceRow":254},{"id":254,"name":"דורון סופר","amount":600,"people":2,"method":"מזומן","sourceRow":255},{"id":255,"name":"אלי חייקה","amount":500,"people":1,"method":"מזומן","sourceRow":256},{"id":256,"name":"יובל עובדיה (אילן)","amount":300,"people":1,"method":"מזומן","sourceRow":257},{"id":257,"name":"משפחת בנייאין","amount":800,"people":2,"method":"מזומן","sourceRow":258},{"id":258,"name":"יוסי ומיכל מרמרוש","amount":600,"people":2,"method":"מזומן","sourceRow":259},{"id":259,"name":"מירב סופר","amount":300,"people":1,"method":"צ'ק","sourceRow":260},{"id":260,"name":"טל מהצרי","amount":450,"people":0,"method":"מזומן","sourceRow":261},{"id":261,"name":"מירי אוסי","amount":350,"people":1,"method":"מזומן","sourceRow":262},{"id":262,"name":"רונאל ואביה שוקרון","amount":1400,"people":2,"method":"מזומן","sourceRow":263},{"id":263,"name":"משפחה דודי","amount":3000,"people":4,"method":"מזומן","sourceRow":264},{"id":264,"name":"אבישי ברנס","amount":1000,"people":2,"method":"מזומן","sourceRow":265},{"id":265,"name":"שמעון ואורנה אילוז","amount":1000,"people":2,"method":"צ'ק","sourceRow":266},{"id":266,"name":"הילה ושוהם קטן","amount":800,"people":2,"method":"מזומן","sourceRow":267},{"id":267,"name":"אבי ושרון רוזנברג","amount":750,"people":2,"method":"צ'ק","sourceRow":268},{"id":268,"name":"ליטל ספיר","amount":400,"people":1,"method":"מזומן","sourceRow":269},{"id":269,"name":"חנה ואבי אילוז ותומר","amount":2000,"people":3,"method":"צ'ק","sourceRow":270},{"id":270,"name":"ליאור גמליאל","amount":600,"people":1,"method":"מזומן","sourceRow":271},{"id":271,"name":"דניאל וסינטיה","amount":400,"people":1,"method":"מזומן","sourceRow":272},{"id":272,"name":"אירית ודני שמש","amount":800,"people":2,"method":"צ'ק","sourceRow":273},{"id":273,"name":"עוז שלום (הבן של שלומית)","amount":400,"people":1,"method":"מזומן","sourceRow":274},{"id":274,"name":"רוני חוגי","amount":300,"people":1,"method":"מזומן","sourceRow":275},{"id":275,"name":"דנה חיימוב","amount":500,"people":1,"method":"מזומן","sourceRow":276},{"id":276,"name":"בר חזום","amount":1000,"people":1,"method":"מזומן","sourceRow":277},{"id":277,"name":"אחים דניאל","amount":4500,"people":3,"method":"מזומן","sourceRow":278},{"id":278,"name":"סימה ברששת","amount":326,"people":1,"method":"מזומן","sourceRow":279},{"id":279,"name":"אורי ג'רבי","amount":500,"people":1,"method":"מזומן","sourceRow":280},{"id":280,"name":"חנה ומשה טוטנג'י","amount":700,"people":2,"method":"מזומן","sourceRow":281},{"id":281,"name":"חנניה (אילן)","amount":400,"people":1,"method":"מזומן","sourceRow":282},{"id":282,"name":"רוחמה וייצמן אילוז","amount":400,"people":1,"method":"מזומן","sourceRow":283},{"id":283,"name":"תמי כפיר","amount":700,"people":2,"method":"ביט אצל אמא","sourceRow":284},{"id":284,"name":"שני פרץ","amount":700,"people":2,"method":"ביט אצל אמא","sourceRow":285},{"id":285,"name":"משפחת דנינו","amount":4000,"people":8,"method":"ביט אצל אמא","sourceRow":286},{"id":286,"name":"עודד ויזל","amount":400,"people":1,"method":"ביט אצל אמא","sourceRow":287},{"id":287,"name":"זהבה פרטוק","amount":750,"people":2,"method":"ביט אצל אמא","sourceRow":288},{"id":288,"name":"אלינור זנדר","amount":500,"people":1,"method":"ביט אצל אבא","sourceRow":289},{"id":289,"name":"בן עמי נפתלי","amount":1000,"people":2,"method":"ביט אצל אבא","sourceRow":290},{"id":290,"name":"נחשון בן יצחק","amount":600,"people":0,"method":"ביט אצל אבא","sourceRow":291},{"id":291,"name":"אברמוביץ","amount":600,"people":2,"method":"ביט אצל אבא","sourceRow":292},{"id":292,"name":"חיים ברנס","amount":2500,"people":8,"method":"מזומן","sourceRow":293},{"id":293,"name":"נעם אלמוג","amount":450,"people":1,"method":"מזומן","sourceRow":294},{"id":294,"name":"ליזה ובן","amount":1200,"people":2,"method":"ביט אצל לירון","sourceRow":295},{"id":295,"name":"זוהר חזום","amount":1000,"people":1,"method":"מזומן","sourceRow":296},{"id":296,"name":"סבתא רחל","amount":5000,"people":1,"method":"מזומן","sourceRow":297}]</script>
+
+  <div class="app">
+    <header class="hero">
+      <h1>כסף חתונה</h1>
+      <p>חיפוש לפי שם, הצגת סכום / כמות אנשים / אופן תשלום, ניהול רשומות וסיכומי פיווט שמתעדכנים אוטומטית.</p>
+    </header>
+
+    <nav class="tabs" aria-label="מעבר בין מסכים">
+      <button class="tab active" data-screen="searchScreen">חיפוש בטלפון</button>
+      <button class="tab" data-screen="adminScreen">ניהול וסיכומים</button>
+    </nav>
+
+    <main id="searchScreen" class="screen active">
+      <section class="card">
+        <div class="searchBox">
+          <label for="guestSearch" class="hint">הקלד/י שם פרטי, שם משפחה או חלק מהשם</label>
+          <input id="guestSearch" class="searchInput" autocomplete="off" placeholder="לדוגמה: אמיר חזום" />
+          <div class="hint">החיפוש גמיש: אפשר לרשום רק חלק מהשם. אם יש כמה התאמות, הן יוצגו יחד.</div>
+        </div>
+        <div id="guestResults" class="results">
+          <div class="empty">רשום שם כדי לראות פרטים.</div>
+        </div>
+      </section>
+    </main>
+
+    <main id="adminScreen" class="screen">
+      <div class="notice">
+        חשוב: הקובץ הזה הוא אתר סטטי. עריכות נשמרות בדפדפן של המכשיר הנוכחי בלבד, עד שמורידים JSON/CSV או HTML מעודכן. אם מעלים אותו ציבורית ל‑GitHub Pages, הנתונים הכספיים נמצאים בתוך קוד האתר ולכן זה לא מאובטח לפרסום רחב.
+      </div>
+
+      <section class="kpis" id="kpis"></section>
+
+      <section class="card">
+        <h2 style="margin:0 0 10px">פיווט לפי אופן תשלום</h2>
+        <div class="tableWrap">
+          <table class="pivotTable">
+            <thead>
+              <tr>
+                <th>אופן תשלום</th>
+                <th>מס׳ רשומות</th>
+                <th>כמה היו</th>
+                <th>סכום</th>
+                <th>ממוצע לרשומה</th>
+                <th>% מהסכום</th>
+              </tr>
+            </thead>
+            <tbody id="pivotBody"></tbody>
+            <tfoot id="pivotFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 10px">עריכת אנשים</h2>
+        <div class="toolbar">
+          <input id="adminFilter" class="smallInput" placeholder="חיפוש/סינון בטבלה" />
+          <button class="btn primary" id="addRowBtn">הוסף אדם</button>
+          <button class="btn" id="downloadCsvBtn">הורד CSV</button>
+          <button class="btn" id="downloadJsonBtn">הורד JSON</button>
+          <button class="btn blue" id="downloadHtmlBtn">הורד HTML מעודכן</button>
+          <label class="btn" for="importJsonInput">ייבא JSON</label>
+          <input id="importJsonInput" type="file" accept="application/json,.json" hidden />
+          <button class="btn danger" id="resetBtn">איפוס למקור</button>
+          <span id="saveStatus" class="saved">נשמר</span>
+        </div>
+        <div class="hint" style="margin-bottom:10px">שינוי בשדות מעדכן מיד את החיפוש, הפיווט והסיכומים.</div>
+        <div class="tableWrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:42px">#</th>
+                <th>שם</th>
+                <th>כמות ₪</th>
+                <th>כמה אנשים</th>
+                <th>אופן תשלום</th>
+                <th>פעולה</th>
+              </tr>
+            </thead>
+            <tbody id="peopleBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DATA_VERSION = document.getElementById("initial-data").dataset.version;
+    const STORAGE_KEY = "weddingMoneyData_v" + DATA_VERSION;
+    const initialRows = JSON.parse(document.getElementById("initial-data").textContent);
+    let rows = loadRows();
+
+    const els = {
+      tabs: document.querySelectorAll(".tab"),
+      screens: document.querySelectorAll(".screen"),
+      guestSearch: document.getElementById("guestSearch"),
+      guestResults: document.getElementById("guestResults"),
+      kpis: document.getElementById("kpis"),
+      pivotBody: document.getElementById("pivotBody"),
+      pivotFoot: document.getElementById("pivotFoot"),
+      peopleBody: document.getElementById("peopleBody"),
+      adminFilter: document.getElementById("adminFilter"),
+      saveStatus: document.getElementById("saveStatus"),
+      importJsonInput: document.getElementById("importJsonInput")
+    };
+
+    function loadRows() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && saved.version === DATA_VERSION && Array.isArray(saved.rows)) {
+          return saved.rows;
+        }
+      } catch (err) {}
+      return structuredClone(initialRows);
+    }
+
+    function saveRows() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: DATA_VERSION, rows }));
+      els.saveStatus.textContent = "נשמר";
+      clearTimeout(saveRows.timer);
+      saveRows.timer = setTimeout(() => els.saveStatus.textContent = "נשמר מקומית", 900);
+    }
+
+    function formatMoney(n) {
+      const val = Number(n || 0);
+      return new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(val);
+    }
+
+    function formatNum(n) {
+      return new Intl.NumberFormat("he-IL", { maximumFractionDigits: 1 }).format(Number(n || 0));
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[ch]));
+    }
+
+    function normalizeHebrew(s) {
+      return String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0591-\u05C7]/g, "")
+        .replace(/[״"׳'`´]/g, "")
+        .replace(/[-–—_.]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getMethod(row) {
+      return normalizeText(row.method) || "לא צוין";
+    }
+
+    function normalizeText(v) {
+      return String(v || "").replace(/\s+/g, " ").trim();
+    }
+
+    function rowScore(row, q) {
+      const name = normalizeHebrew(row.name);
+      if (!q) return 0;
+      if (name === q) return 100;
+      if (name.startsWith(q)) return 85;
+      if (name.includes(q)) return 65;
+      const tokens = q.split(" ").filter(Boolean);
+      if (tokens.length && tokens.every(t => name.includes(t))) return 55;
+      return 0;
+    }
+
+    function performSearch() {
+      const q = normalizeHebrew(els.guestSearch.value);
+      if (!q) {
+        els.guestResults.innerHTML = '<div class="empty">רשום שם כדי לראות פרטים.</div>';
+        return;
+      }
+      const matches = rows
+        .map(row => ({ row, score: rowScore(row, q) }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score || String(a.row.name).localeCompare(String(b.row.name), "he"))
+        .slice(0, 12)
+        .map(x => x.row);
+
+      if (!matches.length) {
+        els.guestResults.innerHTML = '<div class="empty">לא נמצאה התאמה. נסה לרשום רק שם פרטי / שם משפחה / חלק מהשם.</div>';
+        return;
+      }
+
+      els.guestResults.innerHTML = matches.map(row => `
+        <article class="resultCard">
+          <div class="resultTop">
+            <div class="name">${escapeHtml(row.name)}</div>
+            <span class="badge">התאמה</span>
+          </div>
+          <div class="detailGrid">
+            <div class="detail"><span>סכום</span><b>${formatMoney(row.amount)}</b></div>
+            <div class="detail"><span>כמה היו</span><b>${formatNum(row.people)}</b></div>
+            <div class="detail"><span>אופן תשלום</span><b>${escapeHtml(row.method || "לא צוין")}</b></div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function computeSummary() {
+      const summary = {
+        count: rows.length,
+        totalAmount: 0,
+        totalPeople: 0,
+        pivot: new Map()
+      };
+
+      for (const row of rows) {
+        const amount = Number(row.amount || 0);
+        const people = Number(row.people || 0);
+        const method = normalizeText(row.method) || "לא צוין";
+        summary.totalAmount += amount;
+        summary.totalPeople += people;
+
+        if (!summary.pivot.has(method)) {
+          summary.pivot.set(method, { method, count: 0, amount: 0, people: 0 });
+        }
+        const p = summary.pivot.get(method);
+        p.count += 1;
+        p.amount += amount;
+        p.people += people;
+      }
+
+      summary.pivotRows = [...summary.pivot.values()].sort((a, b) => b.amount - a.amount);
+      summary.avgPerPerson = summary.totalPeople ? summary.totalAmount / summary.totalPeople : 0;
+      summary.avgPerRecord = summary.count ? summary.totalAmount / summary.count : 0;
+      summary.topMethod = summary.pivotRows[0]?.method || "-";
+      return summary;
+    }
+
+    function renderKpis(summary) {
+      els.kpis.innerHTML = `
+        <div class="kpi"><div class="label">סה״כ כסף</div><div class="value">${formatMoney(summary.totalAmount)}</div></div>
+        <div class="kpi"><div class="label">סה״כ אנשים</div><div class="value">${formatNum(summary.totalPeople)}</div></div>
+        <div class="kpi"><div class="label">מס׳ רשומות</div><div class="value">${formatNum(summary.count)}</div></div>
+        <div class="kpi"><div class="label">ממוצע לאדם</div><div class="value">${formatMoney(summary.avgPerPerson)}</div></div>
+        <div class="kpi"><div class="label">תשלום מוביל</div><div class="value" style="font-size:20px">${escapeHtml(summary.topMethod)}</div></div>
+      `;
+    }
+
+    function renderPivot(summary) {
+      els.pivotBody.innerHTML = summary.pivotRows.map(p => `
+        <tr>
+          <td><b>${escapeHtml(p.method)}</b></td>
+          <td>${formatNum(p.count)}</td>
+          <td>${formatNum(p.people)}</td>
+          <td class="nowrap">${formatMoney(p.amount)}</td>
+          <td class="nowrap">${formatMoney(p.count ? p.amount / p.count : 0)}</td>
+          <td>${summary.totalAmount ? ((p.amount / summary.totalAmount) * 100).toFixed(1) : "0.0"}%</td>
+        </tr>
+      `).join("");
+      els.pivotFoot.innerHTML = `
+        <tr>
+          <td>סה״כ</td>
+          <td>${formatNum(summary.count)}</td>
+          <td>${formatNum(summary.totalPeople)}</td>
+          <td class="nowrap">${formatMoney(summary.totalAmount)}</td>
+          <td class="nowrap">${formatMoney(summary.avgPerRecord)}</td>
+          <td>100%</td>
+        </tr>
+      `;
+    }
+
+    function renderPeopleTable() {
+      const filter = normalizeHebrew(els.adminFilter.value);
+      const visible = rows.filter(row => {
+        if (!filter) return true;
+        return normalizeHebrew(row.name).includes(filter) || normalizeHebrew(row.method).includes(filter);
+      });
+
+      els.peopleBody.innerHTML = visible.map((row, idx) => {
+        const globalIndex = rows.indexOf(row);
+        return `
+          <tr data-index="${globalIndex}">
+            <td>${idx + 1}</td>
+            <td><input data-field="name" value="${escapeHtml(row.name)}" /></td>
+            <td><input data-field="amount" type="number" inputmode="numeric" value="${Number(row.amount || 0)}" /></td>
+            <td><input data-field="people" type="number" inputmode="decimal" step="0.5" value="${Number(row.people || 0)}" /></td>
+            <td><input data-field="method" list="methodsList" value="${escapeHtml(row.method || "")}" /></td>
+            <td><button class="btn danger" data-action="delete">מחק</button></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      const summary = computeSummary();
+      renderKpis(summary);
+      renderPivot(summary);
+      renderPeopleTable();
+      performSearch();
+    }
+
+    function updateSummaryOnly() {
+      const summary = computeSummary();
+      renderKpis(summary);
+      renderPivot(summary);
+      performSearch();
+    }
+
+    function downloadBlob(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function rowsToCsv() {
+      const header = ["שם", "כמות", "כמה אנשים", "אופן תשלום"];
+      const lines = [header, ...rows.map(r => [r.name, r.amount, r.people, r.method])];
+      return "\ufeff" + lines.map(cols => cols.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    }
+
+    function downloadUpdatedHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const dataScript = clone.querySelector("#initial-data");
+      const newVersion = String(Date.now());
+      dataScript.dataset.version = newVersion;
+      dataScript.textContent = JSON.stringify(rows).replace(/<\/script>/g, "<\\/script>");
+      const html = "<!doctype html>\n" + clone.outerHTML;
+      downloadBlob("wedding-money-updated.html", html, "text/html;charset=utf-8");
+    }
+
+    function addRow() {
+      const newId = Math.max(0, ...rows.map(r => Number(r.id || 0))) + 1;
+      rows.unshift({ id: newId, name: "", amount: 0, people: 1, method: "", sourceRow: null });
+      saveRows();
+      renderAll();
+      const firstInput = els.peopleBody.querySelector('input[data-field="name"]');
+      if (firstInput) firstInput.focus();
+    }
+
+    function resetToInitial() {
+      if (!confirm("לאפס את כל העריכות ולחזור לנתוני האקסל המקוריים?")) return;
+      rows = structuredClone(initialRows);
+      localStorage.removeItem(STORAGE_KEY);
+      renderAll();
+    }
+
+    els.tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        els.tabs.forEach(t => t.classList.remove("active"));
+        els.screens.forEach(s => s.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById(tab.dataset.screen).classList.add("active");
+      });
+    });
+
+    els.guestSearch.addEventListener("input", performSearch);
+    els.adminFilter.addEventListener("input", renderPeopleTable);
+
+    els.peopleBody.addEventListener("input", e => {
+      const input = e.target.closest("input");
+      if (!input) return;
+      const tr = input.closest("tr");
+      const index = Number(tr.dataset.index);
+      const field = input.dataset.field;
+      let value = input.value;
+      if (field === "amount" || field === "people") value = Number(value || 0);
+      rows[index][field] = value;
+      els.saveStatus.textContent = "שומר...";
+      clearTimeout(els.peopleBody.saveTimer);
+      els.peopleBody.saveTimer = setTimeout(() => {
+        saveRows();
+        updateSummaryOnly();
+      }, 250);
+    });
+
+    els.peopleBody.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-action='delete']");
+      if (!btn) return;
+      const tr = btn.closest("tr");
+      const index = Number(tr.dataset.index);
+      const name = rows[index]?.name || "הרשומה";
+      if (!confirm(`למחוק את "${name}"?`)) return;
+      rows.splice(index, 1);
+      saveRows();
+      renderAll();
+    });
+
+    document.getElementById("addRowBtn").addEventListener("click", addRow);
+    document.getElementById("resetBtn").addEventListener("click", resetToInitial);
+    document.getElementById("downloadCsvBtn").addEventListener("click", () => downloadBlob("wedding-money.csv", rowsToCsv(), "text/csv;charset=utf-8"));
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => downloadBlob("wedding-money-data.json", JSON.stringify(rows, null, 2), "application/json;charset=utf-8"));
+    document.getElementById("downloadHtmlBtn").addEventListener("click", downloadUpdatedHtml);
+
+    els.importJsonInput.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (!Array.isArray(imported)) throw new Error("JSON חייב להיות מערך רשומות");
+        rows = imported.map((r, i) => ({
+          id: r.id ?? i + 1,
+          name: normalizeText(r.name),
+          amount: Number(r.amount || 0),
+          people: Number(r.people || 0),
+          method: normalizeText(r.method),
+          sourceRow: r.sourceRow ?? null
+        }));
+        saveRows();
+        renderAll();
+      } catch (err) {
+        alert("לא הצלחתי לייבא את הקובץ: " + err.message);
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    const methods = [...new Set(initialRows.map(r => normalizeText(r.method)).filter(Boolean))].sort((a,b) => a.localeCompare(b, "he"));
+    const dl = document.createElement("datalist");
+    dl.id = "methodsList";
+    dl.innerHTML = methods.map(m => `<option value="${escapeHtml(m)}"></option>`).join("");
+    document.body.appendChild(dl);
+
+    renderAll();
+  </script>
+</body>
+</html>
